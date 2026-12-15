@@ -1,4 +1,4 @@
-# Solana Launch Survival
+# First72 — Solana Launch Survival
 
 **Most new Solana pools die within days. Which ones are built to survive?**
 
@@ -9,6 +9,14 @@ A transparent 0–100 **survival score** for brand-new Solana DEX pools, built o
 ![Solana Launch Survival dashboard](assets/dashboard.png)
 
 **Live demo:** https://depars7.github.io/solana-launch-survival/
+
+Data powered by [CoinGecko](https://www.coingecko.com).
+
+![Survival leaderboard with band filters](assets/leaderboard.png)
+
+![Pool detail with the five-component score breakdown](assets/pool-detail.png)
+
+![Methodology: published formulas for every component](assets/methodology.png)
 
 ## The problem
 
@@ -41,19 +49,32 @@ Bands: **Resilient ≥60** · **Watch 45–59** · **Fragile <45**. Bands descri
 structure, never future price. Full formulas are in the dashboard's
 Methodology section and in [`scripts/fetch_snapshot.py`](scripts/fetch_snapshot.py).
 
-## Role of CoinGecko and Solana
+## How Coingecko API is used
 
-- **Solana** is the arena: the long tail of new DEX pools (PumpSwap, Meteora,
-  Raydium, …) where launches live or die in their first 72 hours.
-- **CoinGecko Onchain API** is the single data source. One endpoint —
-  `GET /onchain/pools/megafilter` with `networks=solana`,
-  `pool_created_hour_max=72`, `reserve_in_usd_min=5000`,
-  `fdv_usd_min=10000`, `fdv_usd_max=2000000`, sorted by 24h volume — returns
-  reserve, FDV, volume, buy/sell transactions, unique traders, and price
-  changes for every candidate pool. Two pages = 40 pools screened, top 20 by
-  score displayed. Pool detail links go to
-  [GeckoTerminal](https://www.geckoterminal.com/solana/pools) and Solscan.
-- Market data attribution: **Data by [CoinGecko](https://www.coingecko.com)**.
+The CoinGecko Onchain API is the single data source and the core of the
+product. One endpoint — `GET /onchain/pools/megafilter` with
+`networks=solana`, `pool_created_hour_max=72`, `reserve_in_usd_min=5000`,
+`fdv_usd_min=10000`, `fdv_usd_max=2000000`, sorted by 24h volume — returns
+reserve, FDV, volume, buy/sell transactions, unique traders, pool creation
+time, and price changes for every candidate pool. Two pages = 40 pools
+screened, top 20 by score displayed. Creation time drives the 72-hour age
+filter and the age component; reserve and FDV drive the liquidity/FDV
+component; volume, buy/sell counts, and price change feed the remaining
+components. The 0–100 survival score is computed by this project from those
+fields — it is not a CoinGecko field. Pool detail links go to
+[GeckoTerminal](https://www.geckoterminal.com/solana/pools) and Solscan.
+
+Data powered by [CoinGecko](https://www.coingecko.com).
+
+## How Solana is used
+
+Solana is the chain being screened: the long tail of new Solana DEX pools
+(PumpSwap, Meteora, Raydium, …) where launches live or die in their first
+72 hours. The dashboard ranks only Solana pools, links each pool to its
+GeckoTerminal pool page and its token on Solscan, and gives Solana traders
+and analysts a fast structural screen before they commit capital or research
+time. No wallet connection is required — the integration is Solana onchain
+pool data via CoinGecko Onchain.
 
 ## Architecture: snapshot, not live calls
 
@@ -76,7 +97,9 @@ Trade-off: data is as fresh as the last refresh, not real-time. A production
 version would refresh on a schedule (e.g. hourly GitHub Actions with the key in
 repo secrets) — the script already supports that pattern unchanged.
 
-## Run it locally
+## Setup
+
+Run it locally — no dependencies, no build step:
 
 ```bash
 git clone https://github.com/Depars7/solana-launch-survival.git
